@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos de Zoilo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #56ab2f;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: #56ab2f;
+            color: white;
+        }
+
+        .game {
+            display: none;
+        }
+
+        .game.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sopa de Letras */
+        .word-search-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 3px;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .cell:hover {
+            background: #e0e0e0;
+        }
+
+        .cell.selected {
+            background: #a8e063;
+            border-color: #56ab2f;
+        }
+
+        .cell.found {
+            background: #56ab2f;
+            color: white;
+        }
+
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .word-item {
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .word-item.found {
+            background: #56ab2f;
+            color: white;
+            text-decoration: line-through;
+        }
+
+        /* Crucigrama */
+        .crossword {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 2px;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+
+        .cross-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 2px solid #333;
+            font-weight: bold;
+            font-size: 1.2em;
+            position: relative;
+        }
+
+        .cross-cell.black {
+            background: #333;
+            border: none;
+        }
+
+        .cross-cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: transparent;
+        }
+
+        .cross-cell .number {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-size: 0.6em;
+            color: #666;
+        }
+
+        .clues {
+            margin: 20px 0;
+        }
+
+        .clue-section {
+            margin: 15px 0;
+        }
+
+        .clue-section h3 {
+            color: #56ab2f;
+            margin-bottom: 10px;
+        }
+
+        .clue {
+            padding: 8px;
+            margin: 5px 0;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        /* Trivia */
+        .trivia-question {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .trivia-question h3 {
+            color: #56ab2f;
+            margin-bottom: 15px;
+        }
+
+        .trivia-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .trivia-option {
+            padding: 15px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .trivia-option:hover {
+            background: #e8f5e9;
+            border-color: #56ab2f;
+        }
+
+        .trivia-option.correct {
+            background: #56ab2f;
+            color: white;
+            border-color: #56ab2f;
+        }
+
+        .trivia-option.incorrect {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+
+        /* Botones */
+        .btn {
+            padding: 12px 24px;
+            background: #56ab2f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #4a9628;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .message.success {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .message.info {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            .word-search-grid, .crossword {
+                max-width: 100%;
+            }
+            .cell, .cross-cell {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐮 Juegos de Zoilo 🌾</h1>
+        <p class="subtitle">¡Diviértete con los amigos de Campo Alegre!</p>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showGame('sopa')">🔍 Sopa de Letras</button>
+            <button class="tab" onclick="showGame('crucigrama')">📝 Crucigrama</button>
+            <button class="tab" onclick="showGame('trivia')">❓ Trivia</button>
+            <button class="tab" onclick="showGame('buscar')">🔎 Busca y Encuentra</button>
+        </div>
+
+        <!-- Sopa de Letras -->
+        <div id="sopa" class="game active">
+            <h2 style="color: #56ab2f; text-align: center;">Sopa de Letras</h2>
+            <p style="text-align: center; margin: 10px 0;">Encuentra las palabras de la historia</p>
+            
+            <div class="word-list" id="wordList"></div>
+            <div class="word-search-grid" id="wordSearchGrid"></div>
+            <div style="text-align: center;">
+                <button class="btn" onclick="resetWordSearch()">🔄 Reiniciar</button>
+            </div>
+            <div id="wordSearchMessage"></div>
+        </div>
+
+        <!-- Crucigrama -->
+        <div id="crucigrama" class="game">
+            <h2 style="color: #56ab2f; text-align: center;">Crucigrama</h2>
+            <div class="crossword" id="crosswordGrid"></div>
+            
+            <div class="clues">
+                <div class="clue-section">
+                    <h3>⬇️ Verticales:</h3>
+                    <div class="clue">1. Personaje principal que perdió su mate</div>
+                    <div class="clue">2. Animal que siempre huele todo</div>
+                    <div class="clue">4. Profeta que fue arrojado al foso</div>
+                </div>
+                <div class="clue-section">
+                    <h3>➡️ Horizontales:</h3>
+                    <div class="clue">3. Toro rojo gruñón pero adorable</div>
+                    <div class="clue">5. Objeto que desapareció al inicio</div>
+                    <div class="clue">6. Lugar donde cayeron los amigos</div>
+                    <div class="clue">7. Animales que estaban con Daniel</div>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn" onclick="checkCrossword()">✓ Verificar</button>
+                <button class="btn" onclick="resetCrossword()">🔄 Reiniciar</button>
+            </div>
+            <div id="crosswordMessage"></div>
+        </div>
+
+        <!-- Trivia -->
+        <div id="trivia" class="game">
+            <h2 style="color: #56ab2f; text-align: center;">Trivia de Zoilo</h2>
+            <div id="triviaContainer"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="resetTrivia()">🔄 Jugar de Nuevo</button>
+            </div>
+        </div>
+
+        <!-- Busca y Encuentra -->
+        <div id="buscar" class="game">
+            <h2 style="color: #56ab2f; text-align: center;">Busca y Encuentra</h2>
+            <p style="text-align: center; margin: 20px 0;">¡Lee el libro y responde estas preguntas de observación!</p>
+            
+            <div class="trivia-question">
+                <h3>Desafío 1: Color del mate de Zoilo</h3>
+                <p>¿De qué color es el mate favorito de Zoilo?</p>
+                <input type="text" id="color-mate" placeholder="Escribe el color aquí" style="width: 100%; padding: 10px; margin: 10px 0; border: 2px solid #ddd; border-radius: 5px; font-size: 1.1em;">
+                <button class="btn" onclick="checkColorMate()">Verificar</button>
+                <div id="color-mate-result"></div>
+            </div>
+
+            <div class="trivia-question">
+                <h3>Desafío 2: Las características</h3>
+                <p>¿Qué personaje es descrito como "TRANQUILO Y SABIO"?</p>
+                <div class="trivia-options">
+                    <div class="trivia-option" onclick="checkCaracteristica(this, 'otto')">Otto</div>
+                    <div class="trivia-option" onclick="checkCaracteristica(this, 'rosendo')">Rosendo</div>
+                    <div class="trivia-option" onclick="checkCaracteristica(this, 'zoilo')">Zoilo</div>
+                    <div class="trivia-option" onclick="checkCaracteristica(this, 'johnny')">Johnny</div>
+                </div>
+            </div>
+
+            <div class="trivia-question">
+                <h3>Desafío 3: ¿Qué encontró Johnny?</h3>
+                <p>¿Para qué pensó Johnny que servía el mate verde?</p>
+                <div class="trivia-options">
+                    <div class="trivia-option" onclick="checkJohnny(this, 'balde')">Para juntar frutas (como un baldecito)</div>
+                    <div class="trivia-option" onclick="checkJohnny(this, 'vaso')">Para tomar agua</div>
+                    <div class="trivia-option" onclick="checkJohnny(this, 'maceta')">Para plantar flores</div>
+                </div>
+            </div>
+
+            <div class="trivia-question">
+                <h3>Desafío 4: La huella misteriosa</h3>
+                <p>¿Cómo era la huella que encontraron?</p>
+                <div class="trivia-options">
+                    <div class="trivia-option" onclick="checkHuella(this, 'grande')">Grande y redonda</div>
+                    <div class="trivia-option" onclick="checkHuella(this, 'pequeña')">Pequeña y cuadrada</div>
+                    <div class="trivia-option" onclick="checkHuella(this, 'larga')">Larga y estrecha</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SOPA DE LETRAS
+        const words = ['ZOILO', 'ROSENDO', 'OTTO', 'DANIEL', 'MATE', 'POZO', 'LEON', 'HUELLA'];
+        const gridSize = 12;
+        let grid = [];
+        let selectedCells = [];
+        let foundWords = new Set();
+
+        function createWordSearch() {
+            grid = Array(gridSize).fill().map(() => Array(gridSize).fill(''));
+            
+            // Colocar palabras
+            words.forEach(word => placeWord(word));
+            
+            // Llenar espacios vacíos
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (grid[i][j] === '') {
+                        grid[i][j] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                    }
+                }
+            }
+            
+            renderGrid();
+            renderWordList();
+        }
+
+        function placeWord(word) {
+            const directions = [[0,1], [1,0], [1,1]];
+            let placed = false;
+            let attempts = 0;
+            
+            while (!placed && attempts < 100) {
+                const dir = directions[Math.floor(Math.random() * directions.length)];
+                const row = Math.floor(Math.random() * gridSize);
+                const col = Math.floor(Math.random() * gridSize);
+                
+                if (canPlaceWord(word, row, col, dir)) {
+                    for (let i = 0; i < word.length; i++) {
+                        grid[row + dir[0] * i][col + dir[1] * i] = word[i];
+                    }
+                    placed = true;
+                }
+                attempts++;
+            }
+        }
+
+        function canPlaceWord(word, row, col, dir) {
+            for (let i = 0; i < word.length; i++) {
+                const newRow = row + dir[0] * i;
+                const newCol = col + dir[1] * i;
+                if (newRow >= gridSize || newCol >= gridSize || 
+                    (grid[newRow][newCol] !== '' && grid[newRow][newCol] !== word[i])) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function renderGrid() {
+            const gridEl = document.getElementById('wordSearchGrid');
+            gridEl.innerHTML = '';
+            
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.textContent = grid[i][j];
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    cell.onclick = () => selectCell(i, j, cell);
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function renderWordList() {
+            const listEl = document.getElementById('wordList');
+            listEl.innerHTML = words.map(word => 
+                `<div class="word-item" data-word="${word}">${word}</div>`
+            ).join('');
+        }
+
+        function selectCell(row, col, cell) {
+            if (cell.classList.contains('found')) return;
+            
+            cell.classList.toggle('selected');
+            const index = selectedCells.findIndex(c => c.row === row && c.col === col);
+            
+            if (index > -1) {
+                selectedCells.splice(index, 1);
+            } else {
+                selectedCells.push({row, col, cell});
+            }
+            
+            checkSelectedWord();
+        }
+
+        function checkSelectedWord() {
+            if (selectedCells.length < 3) return;
+            
+            const letters = selectedCells.map(c => grid[c.row][c.col]).join('');
+            
+            words.forEach(word => {
+                if (letters.includes(word) && !foundWords.has(word)) {
+                    foundWords.add(word);
+                    selectedCells.forEach(c => c.cell.classList.add('found'));
+                    document.querySelector(`[data-word="${word}"]`).classList.add('found');
+                    selectedCells = [];
+                    
+                    if (foundWords.size === words.length) {
+                        document.getElementById('wordSearchMessage').innerHTML = 
+                            '<div class="message success">¡Felicitaciones! ¡Encontraste todas las palabras! 🎉</div>';
+                    }
+                }
+            });
+        }
+
+        function resetWordSearch() {
+            foundWords.clear();
+            selectedCells = [];
+            document.getElementById('wordSearchMessage').innerHTML = '';
+            createWordSearch();
+        }
+
+        // CRUCIGRAMA
+        const crosswordData = {
+            1: {word: 'ZOILO', row: 0, col: 2, dir: 'down'},
+            2: {word: 'OTTO', row: 1, col: 5, dir: 'down'},
+            3: {word: 'ROSENDO', row: 2, col: 0, dir: 'across'},
+            4: {word: 'DANIEL', row: 3, col: 2, dir: 'down'},
+            5: {word: 'MATE', row: 5, col: 4, dir: 'across'},
+            6: {word: 'POZO', row: 7, col: 1, dir: 'across'},
+            7: {word: 'LEONES', row: 8, col: 4, dir: 'across'}
+        };
+
+        function createCrossword() {
+            const gridEl = document.getElementById('crosswordGrid');
+            gridEl.innerHTML = '';
+            const cells = Array(10).fill().map(() => Array(10).fill(null));
+            
+            Object.entries(crosswordData).forEach(([num, data]) => {
+                for (let i = 0; i < data.word.length; i++) {
+                    const r = data.dir === 'down' ? data.row + i : data.row;
+                    const c = data.dir === 'across' ? data.col + i : data.col;
+                    cells[r][c] = {letter: data.word[i], number: i === 0 ? num : null};
+                }
+            });
+            
+            for (let i = 0; i < 10; i++) {
+                for (let j = 0; j < 10; j++) {
+                    const cell = document.createElement('div');
+                    if (cells[i][j]) {
+                        cell.className = 'cross-cell';
+                        if (cells[i][j].number) {
+                            cell.innerHTML = `<span class="number">${cells[i][j].number}</span>`;
+                        }
+                        const input = document.createElement('input');
+                        input.maxLength = 1;
+                        input.dataset.answer = cells[i][j].letter;
+                        cell.appendChild(input);
+                    } else {
+                        cell.className = 'cross-cell black';
+                    }
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function checkCrossword() {
+            const inputs = document.querySelectorAll('.cross-cell input');
+            let correct = 0;
+            let total = inputs.length;
+            
+            inputs.forEach(input => {
+                if (input.value.toUpperCase() === input.dataset.answer) {
+                    correct++;
+                    input.style.background = '#c8e6c9';
+                } else if (input.value) {
+                    input.style.background = '#ffcdd2';
+                }
+            });
+            
+            const msg = document.getElementById('crosswordMessage');
+            if (correct === total) {
+                msg.innerHTML = '<div class="message success">¡Perfecto! ¡Completaste el crucigrama! 🎉</div>';
+            } else {
+                msg.innerHTML = `<div class="message info">Tienes ${correct} de ${total} correctas. ¡Sigue intentando! 💪</div>`;
+            }
+        }
+
+        function resetCrossword() {
+            document.getElementById('crosswordMessage').innerHTML = '';
+            createCrossword();
+        }
+
+        // TRIVIA
+        const triviaQuestions = [
+            {
+                q: '¿Dónde dejó Zoilo su mate antes de que desapareciera?',
+                options: ['En el tronco al lado del gallinero', 'Sobre la mesa', 'En el tractor', 'Junto al pozo'],
+                correct: 0
+            },
+            {
+                q: '¿Quién encontró la huella misteriosa?',
+                options: ['Zoilo', 'Rosendo', 'Otto', 'Johnny'],
+                correct: 2
+            },
+            {
+                q: '¿Qué historia bíblica contó Otto en el pozo?',
+                options: ['Noé y el arca', 'Daniel en el foso de los leones', 'David y Goliat', 'Jonás y la ballena'],
+                correct: 1
+            },
+            {
+                q: '¿Quién protegió a Daniel en el foso?',
+                options: ['El rey', 'Los guardias', 'Dios', 'Nadie'],
+                correct: 2
+            },
+            {
+                q: '¿Qué estaba haciendo Johnny cuando encontró el mate?',
+                options: ['Durmiendo', 'Sacudiendo una sábana', 'Comiendo', 'Jugando'],
+                correct: 1
+            },
+            {
+                q: '¿Qué bebida prefiere Johnny en lugar de mate?',
+                options: ['Agua', 'Leche', 'Jugo', 'Té'],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let triviaScore = 0;
+
+        function loadTrivia() {
+            const container = document.getElementById('triviaContainer');
+            if (currentQuestion >= triviaQuestions.length) {
+                container.innerHTML = `
+                    <div class="message success">
+                        ¡Terminaste la trivia! 🎉<br>
+                        Respuestas correctas: ${triviaScore} de ${triviaQuestions.length}
+                    </div>
+                `;
+                return;
+            }
+            
+            const q = triviaQuestions[currentQuestion];
+            container.innerHTML = `
+                <div class="trivia-question">
+                    <h3>Pregunta ${currentQuestion + 1} de ${triviaQuestions.length}</h3>
+                    <p>${q.q}</p>
+                    <div class="trivia-options" id="triviaOptions">
+                        ${q.options.map((opt, i) => 
+                            `<div class="trivia-option" onclick="answerTrivia(${i})">${opt}</div>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerTrivia(answer) {
+            const q = triviaQuestions[currentQuestion];
+            const options = document.querySelectorAll('#triviaOptions .trivia-option');
+            
+            options.forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === q.correct) {
+                    opt.classList.add('correct');
+                } else if (i === answer) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            if (answer === q.correct) {
+                triviaScore++;
+            }
+            
+            setTimeout(() => {
+                currentQuestion++;
+                loadTrivia();
+            }, 2000);
+        }
+
+        function resetTrivia() {
+            currentQuestion = 0;
+            triviaScore = 0;
+            loadTrivia();
+        }
+
+        // BUSCA Y ENCUENTRA
+        function checkColorMate() {
+            const input = document.getElementById('color-mate');
+            const result = document.getElementById('color-mate-result');
+            const answer = input.value.toLowerCase().trim();
+            
+            if (answer === 'verde') {
+                result.innerHTML = '<div class="message success">¡Correcto! El mate verde es su favorito 🧉</div>';
+            } else {
+                result.innerHTML = '<div class="message info">Mmm... vuelve a leer la historia. Pista: es un color natural 🌿</div>';
+            }
+        }
+
+        function checkCaracteristica(element, answer) {
+            const options = element.parentElement.children;
+            Array.from(options).forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (answer === 'otto') {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                Array.from(options).forEach(opt => {
+                    if (opt.textContent.includes('Otto')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        function checkJohnny(element, answer) {
+            const options = element.parentElement.children;
+            Array.from(options).forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (answer === 'balde') {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                Array.from(options).forEach(opt => {
+                    if (opt.textContent.includes('baldecito')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        function checkHuella(element, answer) {
+            const options = element.parentElement.children;
+            Array.from(options).forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (answer === 'grande') {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                Array.from(options).forEach(opt => {
+                    if (opt.textContent.includes('Grande y redonda')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        function showGame(gameId) {
+            document.querySelectorAll('.game').forEach(g => g.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(gameId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Inicializar
+        createWordSearch();
+        createCrossword();
+        loadTrivia();
+    </script>
+</body>
+</html>
